@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Boda Andrea & Jurdan</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+background:#ece7df;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:serif;
+overflow:hidden;
+}
+
+/* LIBRO */
+
+.book{
+position:relative;
+width:92vw;
+max-width:900px;
+height:90vh;
+perspective:3000px;
+}
+
+/* PAGINAS */
+
+.page{
+position:absolute;
+width:100%;
+height:100%;
+transform-origin:left;
+transition:transform 1.2s cubic-bezier(.65,.05,.36,1);
+cursor:pointer;
+backface-visibility:hidden;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+.page img{
+width:100%;
+height:100%;
+object-fit:contain;
+}
+
+.page1{z-index:3;}
+.page2{z-index:2;}
+.page3{z-index:1;}
+
+.book.open1 .page1{
+transform:rotateY(-180deg);
+}
+
+.book.open2 .page2{
+transform:rotateY(-180deg);
+}
+
+.page::after{
+content:"";
+position:absolute;
+top:0;
+right:0;
+width:30px;
+height:100%;
+background:linear-gradient(to left, rgba(0,0,0,0.25), transparent);
+opacity:0.3;
+}
+
+/* CONTADOR */
+
+#contador{
+position:absolute;
+top:55%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+
+font-family:'Great Vibes', cursive;
+font-size:42px;
+line-height:1.3;
+
+color:#2b2b2b;
+
+text-shadow:
+1px 1px 0 rgba(0,0,0,0.08),
+2px 2px 4px rgba(0,0,0,0.12);
+
+opacity:0;
+transition:opacity 2s ease;
+
+pointer-events:none;
+}
+
+/* BOTONES MAPA */
+
+.mapbtn{
+position:absolute;
+display:flex;
+align-items:center;
+gap:6px;
+background:white;
+padding:7px 12px;
+border-radius:20px;
+box-shadow:0 6px 18px rgba(0,0,0,0.3);
+text-decoration:none;
+font-size:14px;
+color:black;
+}
+
+.boroa{
+bottom:25px;
+left:50%;
+transform:translateX(-50%);
+}
+
+.sukoi{
+top:20px;
+left:50%;
+transform:translateX(-50%);
+}
+
+</style>
+</head>
+
+<body>
+
+<audio id="flip" src="page.mp3"></audio>
+
+<div class="book" id="book">
+
+<!-- PAGINA 1 -->
+
+<div class="page page1">
+
+<img src="boda1.png">
+
+<div id="contador"></div>
+
+</div>
+
+<!-- PAGINA 2 -->
+
+<div class="page page2">
+
+<img src="boda2.png">
+
+<a class="mapbtn boroa"
+href="https://maps.google.com/?q=Boroa Jatetxea"
+target="_blank">
+📍 (Boroa Jatetxea)
+</a>
+
+</div>
+
+<!-- PAGINA 3 -->
+
+<div class="page page3">
+
+<img src="boda3.png">
+
+<a class="mapbtn sukoi"
+href="https://maps.google.com/?q=Bar Sukoi Amorebieta"
+target="_blank">
+📍 (Sukoi taberna)
+</a>
+
+</div>
+
+</div>
+
+<script>
+
+/* WEDDING DATE */
+
+const fechaBoda = new Date(2026,4,2,13,30,0).getTime();
+
+const contador=document.getElementById("contador");
+
+function actualizarContador(){
+
+const ahora = new Date().getTime();
+const distancia = fechaBoda - ahora;
+
+const dias = Math.floor(distancia/(1000*60*60*24));
+const horas = Math.floor((distancia%(1000*60*60*24))/(1000*60*60));
+const minutos = Math.floor((distancia%(1000*60*60))/(1000*60));
+const segundos = Math.floor((distancia%(1000*60))/1000);
+
+contador.innerHTML =
+dias+" days<br>"+
+horas+"h "+minutos+"m "+segundos+"s<br>"+
+"left for...";
+
+}
+
+/* actualizar cada segundo */
+
+setInterval(actualizarContador,1000);
+
+/* fade in */
+
+setTimeout(()=>{
+actualizarContador();
+contador.style.opacity=1;
+},800);
+
+
+/* CONTROL PAGINAS */
+
+let page=0;
+const book=document.getElementById("book");
+const audio=document.getElementById("flip");
+
+function nextPage(){
+
+if(page<2){
+
+page++;
+
+audio.currentTime=0;
+audio.play();
+
+if(page==1) book.classList.add("open1");
+if(page==2) book.classList.add("open2");
+
+}
+
+}
+
+function prevPage(){
+
+if(page>0){
+
+page--;
+
+audio.currentTime=0;
+audio.play();
+
+if(page==1) book.classList.remove("open2");
+if(page==0) book.classList.remove("open1");
+
+}
+
+}
+
+/* SWIPE */
+
+let startX=0;
+
+document.addEventListener("touchstart",e=>{
+startX=e.touches[0].clientX;
+auto=false;
+});
+
+document.addEventListener("touchend",e=>{
+
+let endX=e.changedTouches[0].clientX;
+let diff=endX-startX;
+
+if(diff<-60) nextPage();
+if(diff>60) prevPage();
+
+});
+
+/* CLICK */
+
+document.addEventListener("click",function(e){
+
+auto=false;
+
+const x=e.clientX;
+const width=window.innerWidth;
+
+if(x>width/2){
+nextPage();
+}else{
+prevPage();
+}
+
+});
+
+/* AUTO PAGINAS */
+
+let auto=true;
+
+function autoFlip(){
+
+if(!auto) return;
+
+nextPage();
+
+if(page<2){
+setTimeout(autoFlip,4000);
+}
+
+}
+
+setTimeout(autoFlip,4000);
+
+</script>
+
+</body>
+</html>
